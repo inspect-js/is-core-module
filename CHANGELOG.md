@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v2.19.0](https://github.com/inspect-js/is-core-module/compare/v2.18.0...v2.19.0) - 2026-12-15
+
+### Commits
+
+- [actions] add `alphas.yml`, to run tests on every node Alpha minor [`f3639c0`](https://github.com/inspect-js/is-core-module/commit/f3639c05a88ba09f3a8828f62b8bca3bf0f3b259)
+- [Dev Deps] update `@arethetypeswrong/cli`, `@types/node`, `eslint`, `safe-publish-latest`, `semver`, `tape` [`2dbae31`](https://github.com/inspect-js/is-core-module/commit/2dbae31cb61b17a2543d25f0f52229c8d5d7ecfb)
+- [New] update core modules for node 27 alpha [`7b128d8`](https://github.com/inspect-js/is-core-module/commit/7b128d81fbcd28493b94c19d1da8e4f44ff6e2be)
+
 ## [v2.18.0](https://github.com/inspect-js/is-core-module/compare/v2.17.0...v2.18.0) - 2026-11-03
 
 ### Commits
