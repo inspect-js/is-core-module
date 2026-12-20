@@ -46,3 +46,14 @@ jobs:
       - name: 'compare builtins with core.json'
         run: '"$RUNNER_TEMP/node/bin/node" --no-deprecation .github/scripts/check-builtins.js . | tee -a "$GITHUB_STEP_SUMMARY"'
         shell: bash -o pipefail {0}
+
+  keepalive:
+    if: ${{ github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: keep GitHub from disabling this scheduled workflow after 60 days without repo activity
+        run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/builtins.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
