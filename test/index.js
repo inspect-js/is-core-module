@@ -5,8 +5,6 @@ var keys = require('object-keys');
 var semver = require('semver');
 var mockProperty = require('mock-property');
 
-/** @import { Module } from '..' */
-
 var isCore = require('../');
 /** @type {import('..').Data} */
 var data = require('../core.json');
@@ -53,7 +51,7 @@ test('core modules', function (t) {
 			for (var i = 0; i < libs.length; ++i) {
 				var mod = libs[i];
 				st.ok(
-					data[/** @type {Module} */ (mod)],
+					isCore(mod),
 					mod + ' is a core module'
 				);
 				st.doesNotThrow(
@@ -93,21 +91,25 @@ test('core modules', function (t) {
 			];
 
 			// see https://github.com/nodejs/node/issues/42785
-			if (semver.satisfies(process.version, '>= 18')) {
-				libs = libs.concat('node:test');
-			}
-			if (semver.satisfies(process.version, '^20.12 || >= 21.7')) {
-				libs = libs.concat('node:sea');
-			}
-			if (semver.satisfies(process.version, '>= 23.4')) {
-				libs = libs.concat('node:sqlite');
-			}
+			/** @type {Record<string, string>} */
+			var schemeOnly = {
+				'node:sea': '^20.12 || >= 21.7',
+				'node:sqlite': '^22.13 || >= 23.4',
+				'node:test': '^16.17 || >= 18',
+				'node:test/reporters': '^18.17 || >= 19.9'
+			};
+			keys(schemeOnly).forEach(function (name) {
+				var inRange = semver.satisfies(process.version, schemeOnly[name], { includePrerelease: true });
+				if (inRange && libs.indexOf(name) === -1) {
+					libs = libs.concat(name);
+				}
+			});
 
 			for (var i = 0; i < libs.length; ++i) {
 				var mod = libs[i];
 				if (excludeList.indexOf(mod) === -1) {
 					st.ok(
-						data[/** @type {keyof typeof data} */ (mod)],
+						isCore(mod),
 						mod + ' is a core module'
 					);
 
