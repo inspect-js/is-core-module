@@ -7,7 +7,12 @@ var releasesLib = require('./releases');
 /** @import { Release, Triple } from './releases' */
 /** @typedef {Record<string, { bound: Triple, modules: string[] }>} Bounds */
 
-var today = new Date().toISOString().slice(0, 'YYYY-MM-DD'.length);
+var recentDays = 7;
+var msPerDay = 864e5;
+var dateLength = 'YYYY-MM-DD'.length;
+var now = Date.now();
+var today = new Date(now).toISOString().slice(0, dateLength);
+var recentCutoff = new Date(now - (recentDays * msPerDay)).toISOString().slice(0, dateLength);
 
 /** @type {Record<string, boolean | string | string[]>} */
 var data = require(path.join(__dirname, '..', '..', 'core.json'));
@@ -76,6 +81,12 @@ function chooseVersions(releases, majors) {
 	majors.forEach(function (major) {
 		var releasesInMajor = releasesLib.inMajor(releases, major);
 		add(releasesInMajor[releasesInMajor.length - 1], 'newest ' + major);
+	});
+
+	releases.forEach(function (release) {
+		if (release.date >= recentCutoff) {
+			add(release, 'released ' + release.date);
+		}
 	});
 
 	var bounds = collectBounds();
