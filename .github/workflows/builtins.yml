@@ -44,7 +44,15 @@ jobs:
           mkdir -p "$RUNNER_TEMP/node"
           curl -fsSL "https://nodejs.org/dist/$V/node-$V-linux-x64.tar.xz" | tar -xJ -C "$RUNNER_TEMP/node" --strip-components=1
       - name: 'compare builtins with core.json'
-        run: '"$RUNNER_TEMP/node/bin/node" --no-deprecation .github/scripts/check-builtins.js . | tee -a "$GITHUB_STEP_SUMMARY"'
+        id: compare
+        run: |
+          status=0
+          "$RUNNER_TEMP/node/bin/node" --no-deprecation .github/scripts/check-builtins.js . > "$RUNNER_TEMP/report.json" || status=$?
+          tee -a "$GITHUB_STEP_SUMMARY" < "$RUNNER_TEMP/report.json"
+          exit "$status"
+      - name: 'find the first release with each change'
+        if: ${{ failure() && steps.compare.outcome == 'failure' }}
+        run: 'node .github/scripts/bisect.js "$RUNNER_TEMP/report.json" | tee -a "$GITHUB_STEP_SUMMARY"'
         shell: bash -o pipefail {0}
 
   keepalive:
