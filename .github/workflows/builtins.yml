@@ -1,0 +1,48 @@
+name: 'node.js builtins drift'
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+  push:
+    paths: [core.json, index.js, .github/workflows/builtins.yml, .github/scripts/*.js]
+
+permissions:
+  contents: read
+
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      versions: ${{ steps.versions.outputs.versions }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          show-progress: false
+      - id: versions
+        run: node .github/scripts/versions.js >> "$GITHUB_OUTPUT"
+
+  check:
+    needs: [matrix]
+    name: 'builtins: ${{ matrix.version }}'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJson(needs.matrix.outputs.versions) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          show-progress: false
+      - run: npm install --ignore-scripts --omit=dev --no-package-lock --no-audit --no-fund
+      - name: 'download node ${{ matrix.version }}'
+        env:
+          V: ${{ matrix.version }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/node"
+          curl -fsSL "https://nodejs.org/dist/$V/node-$V-linux-x64.tar.xz" | tar -xJ -C "$RUNNER_TEMP/node" --strip-components=1
+      - name: 'compare builtins with core.json'
+        run: '"$RUNNER_TEMP/node/bin/node" --no-deprecation .github/scripts/check-builtins.js . | tee -a "$GITHUB_STEP_SUMMARY"'
+        shell: bash -o pipefail {0}
